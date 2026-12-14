@@ -13,7 +13,7 @@ const PREVIEW_AT = Date.UTC(2026, 11, 12, 9);
 export function ProductFrame() {
   const scan = buildDemoScan(PREVIEW_AT);
   return (
-    <div className="card relative overflow-hidden rounded-frame px-3 pt-6 sm:px-10 sm:pt-12" role="img" aria-label="Hold Safe holdings screen for the demo wallet">
+    <div className="card relative isolate overflow-hidden rounded-frame px-3 pt-6 sm:px-10 sm:pt-12" role="img" aria-label="Hold Safe holdings screen for the demo wallet">
       <div inert className="sheet mx-auto h-[640px] max-w-5xl select-none overflow-hidden rounded-t-[1.25rem] border-b-0 shadow-soft">
         <AppHeader preview />
         <div className="mx-auto max-w-2xl px-4 pt-8 sm:px-6">

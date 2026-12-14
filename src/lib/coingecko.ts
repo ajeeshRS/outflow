@@ -22,7 +22,7 @@ const BASE = !KEY
 const HEADERS: Record<string, string> = { accept: "application/json" };
 if (KEY) HEADERS[PLAN === "demo" ? "x-cg-demo-api-key" : "x-cg-pro-api-key"] = KEY;
 
-export const hasPaidCoinGecko = Boolean(KEY);
+export const hasPaidCoinGecko = Boolean(KEY) && PLAN !== "demo";
 
 const NET = "networks/solana";
 

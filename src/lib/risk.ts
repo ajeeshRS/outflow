@@ -11,7 +11,7 @@ export const SIGNAL_META: Record<SignalKey, { label: string; weight: number; sou
   exitCost: {
     label: "Cost to exit",
     weight: 0.25,
-    source: "Jupiter quote for your exact balance",
+    source: "Jupiter quote or pool depth estimate",
     question: "If I sold all of it right now, how much would I lose to slippage?",
   },
   liquidity: {
@@ -71,7 +71,7 @@ function signal(key: SignalKey, score: number | null, headline: string, detail: 
 
 function exitCostSignal(facts: TokenFacts, exit: ExitQuote, valueUsd: number): Signal {
   if (facts.kind === "stable" && (exit.costPct == null || exit.costPct < 1)) {
-    return signal("exitCost", 100, "Swaps 1:1 with almost no cost", "Stablecoins trade in the deepest pools on Solana.", exit.costPct == null ? "~0%" : formatPct(exit.costPct, 2));
+    return signal("exitCost", 100, "Stablecoin excluded from exit checks", "No swap was priced. The score assumes no exit cost and does not assess peg risk.", "Exempt");
   }
   if (exit.costPct == null) {
     return signal("exitCost", null, "No swap route found", "Jupiter couldn't quote a sale for this token. That alone is a warning sign.", "No route");
@@ -82,7 +82,7 @@ function exitCostSignal(facts: TokenFacts, exit: ExitQuote, valueUsd: number): S
   const via = exit.source === "jupiter" ? "Quoted live by Jupiter" : "Estimated from pool depth";
   const receive = exit.receiveUsd != null ? ` You'd receive about ${formatUsd(exit.receiveUsd)} for ${formatUsd(valueUsd)} of tokens.` : "";
   if (c < 2) return signal("exitCost", score, `Selling all of it costs about ${value}`, `${via}.${receive}`, value);
-  if (c < 10) return signal("exitCost", score, `Selling all of it would cost ~${value}`, `${via}.${receive} Selling in parts lowers this.`, value);
+  if (c < 10) return signal("exitCost", score, `Selling all of it would cost ~${value}`, `${via}.${receive} Compare smaller sale sizes in the planner.`, value);
   if (c >= 50) return signal("exitCost", score, `Mostly paper value: selling all of it loses ~${formatPct(c, 0)}`, `${via}.${receive} The pools are far too small for a bag this size.`, value);
   return signal("exitCost", score, `Selling all of it would cost ${value} of its value`, `${via}.${receive} Your bag is big relative to what the pools can absorb.`, value);
 }

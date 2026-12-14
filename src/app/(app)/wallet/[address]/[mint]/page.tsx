@@ -116,7 +116,7 @@ async function TokenDetail({ params }: { params: Params }) {
                   <div className="mt-auto pt-5">
                     <SignalMeter score={s.score} status={s.status} />
                     <div className="mt-2.5 flex items-center justify-between gap-3 text-[0.7rem] text-dim">
-                      <span className="truncate">{s.source}</span>
+                      <span className="truncate">{scan.isDemo ? "Example data" : s.key === "exitCost" ? f.kind === "stable" ? "Exempt" : h.exit.source === "jupiter" ? "Jupiter quote" : h.exit.source === "estimate" ? "CoinGecko liquidity estimate" : "Quote unavailable" : s.source}</span>
                       <span className="num shrink-0 text-mute">{s.score == null ? "no data" : `${s.score}/100`}</span>
                     </div>
                   </div>

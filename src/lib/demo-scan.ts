@@ -18,7 +18,7 @@ export function buildDemoScan(now: number): WalletScan {
     const f = { decimals: 6, ...facts } as TokenFacts;
     const valueUsd = (f.priceUsd ?? 0) * amount;
     const base = estimateExit(f, valueUsd);
-    const q: ExitQuote = exit ? { ...base, ...exit, receiveUsd: valueUsd * (1 - (exit.costPct ?? 0) / 100) } : base;
+    const q: ExitQuote = exit ? { ...base, ...exit, source: "estimate", route: [], receiveUsd: valueUsd * (1 - (exit.costPct ?? 0) / 100) } : base;
     return { ...scoreHolding(f, amount, q, now), pnl: pnl ?? null };
   });
   return {

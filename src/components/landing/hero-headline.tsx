@@ -79,11 +79,11 @@ const tokenItems = TOKENS.map((t) => {
 export function HeroHeadline() {
   return (
     <h1 className="text-center text-[2.7rem] font-[680] leading-[1.02] tracking-[-0.035em] sm:text-[4rem] lg:text-[4.6rem]">
-      Is your <Tile items={tokenItems} label="Token" /> bag
+      What could you
       <br />
-      still <Tile items={VERDICTS} label="Verdict" offset={0} /> safe
+      get <Tile items={VERDICTS} label="Verdict" offset={0} /> out of
       <br />
-      to <Tile items={tokenItems} offset={2} label="Token" /> hold?
+      your <Tile items={tokenItems} offset={2} label="Token" /> bag?
     </h1>
   );
 }

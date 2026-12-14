@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { TokenAvatar } from "@/components/ui/token-avatar";
 import { VerdictBadge, verdictTone } from "@/components/ui/verdict";
-import { VERDICT_COPY } from "@/lib/risk";
+import { estimateExit, VERDICT_COPY } from "@/lib/risk";
 import { evaluateAlert, useAlerts, useDegenMarks, useSnapshots } from "@/lib/local";
 import type { Holding, Verdict, WalletScan } from "@/lib/types";
 import { cn, formatAmount, formatSignedPct, formatUsd } from "@/lib/utils";
@@ -46,6 +46,14 @@ export function HoldingsDashboard({ scan, preview = false }: { scan: WalletScan;
   const by = (v: Verdict) => tracked.filter((h) => h.verdict === v);
   const sum = tracked.reduce((a, h) => a + h.valueUsd, 0);
   const exitValue = by("exit").reduce((a, h) => a + h.valueUsd, 0);
+
+  const mostExposed = tracked.flatMap(({ facts, valueUsd }) => {
+    if (facts.kind !== "token" || !facts.liquidityUsd) return [];
+    const base = estimateExit(facts, valueUsd).receiveUsd;
+    const half = estimateExit({ ...facts, liquidityUsd: facts.liquidityUsd / 2 }, valueUsd).receiveUsd;
+    if (base == null || half == null || base - half < 1) return [];
+    return [{ facts, loss: base - half }];
+  }).sort((a, b) => b.loss - a.loss)[0];
 
   // Portfolio 24h change, the way wallets show it: today's value against yesterday's.
   const day = useMemo(() => {
@@ -104,6 +112,17 @@ export function HoldingsDashboard({ scan, preview = false }: { scan: WalletScan;
 
       {/* Status */}
       <StatusCard exit={by("exit").length} watch={by("watch").length} exitValue={exitValue} onShow={(f) => setFilter(f)} hasBags={tracked.length > 0} />
+
+      {mostExposed && (
+        <Link href={`/wallet/${scan.address}/${mostExposed.facts.mint}#exit`} className="mt-3 flex items-center gap-3 rounded-2xl bg-card px-4 py-3.5 hover:ring-1 hover:ring-line">
+          <TokenAvatar symbol={mostExposed.facts.symbol} image={mostExposed.facts.image} size={36} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold">Stress test · {mostExposed.facts.symbol}</p>
+            <p className="text-sm text-mute">If liquidity halves, a full sale could return {formatUsd(mostExposed.loss)} less in our model.</p>
+          </div>
+          <ChevronRight className="size-4 shrink-0 text-mute" aria-hidden />
+        </Link>
+      )}
 
       {fired.length > 0 && (
         <div role="status" className="mt-3 flex items-start gap-3 rounded-2xl bg-[#fdf3e1] px-4 py-3.5 text-sm">
@@ -185,7 +204,7 @@ function StatusCard({ exit, watch, exitValue, onShow, hasBags }: { exit: number;
             {exit} {exit === 1 ? "bag" : "bags"} to exit
           </span>
           <span className="block text-sm text-ink/70">
-            {formatUsd(exitValue)} is getting harder to sell{watch ? `, and ${watch} more to watch` : ""}.
+            {formatUsd(exitValue)} is flagged for review{watch ? `, and ${watch} more to watch` : ""}.
           </span>
         </span>
         <ChevronRight className="size-4 text-exit" aria-hidden />
@@ -314,7 +333,7 @@ function Footnote({ scan }: { scan: WalletScan }) {
   return (
     <div className="mt-8 space-y-1 px-3 text-xs leading-relaxed text-dim">
       {parts.length > 0 && <p>Not scored: {parts.join("; ")}.</p>}
-      <p>Data from {source}. Exit costs quoted by Jupiter.</p>
+      <p>{scan.isDemo ? "Illustrative holdings and exit costs. Trading disabled." : `Data from ${source}. Exit costs use Jupiter quotes or pool depth estimates.`}</p>
     </div>
   );
 }

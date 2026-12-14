@@ -40,7 +40,7 @@ export function CheckBento() {
               </div>
             ))}
           </div>
-          <p className="mt-4 text-[0.8rem] text-mute">Priced live by Jupiter for your exact balance.</p>
+          <p className="mt-4 text-[0.8rem] text-mute">Example costs modeled from pool liquidity.</p>
         </Sheet>
       </Tile>
 

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { BellRing, Droplets, KeyRound, LogOut, ShieldOff, TrendingDown, Zap } from "lucide-react";
 import { WalletInput } from "@/components/app/wallet-input";
 import { BlinkPreview } from "@/components/landing/blink-preview";
@@ -13,19 +14,19 @@ import type { Verdict } from "@/lib/types";
 const AFTER_BUY = [
   { icon: Droplets, title: "Liquidity drains", body: "LPs pull out quietly. The chart looks fine until you try to sell." },
   { icon: KeyRound, title: "Controls stay on", body: "A live mint or freeze authority means someone can dilute or lock your tokens." },
-  { icon: TrendingDown, title: "Holders head out", body: "Sells start to outweigh buys hours before the price catches up." },
+  { icon: TrendingDown, title: "Holders head out", body: "Sell pressure can build even when the price looks steady." },
   { icon: LogOut, title: "Exits get pricey", body: "The bigger your bag relative to the pool, the more you lose just by selling." },
 ];
 
 const VERDICTS: { v: Verdict; when: string; then: string }[] = [
-  { v: "safe", when: "Every check is healthy, or the only soft spot is normal for this kind of token.", then: "Nothing to do. We'll tell you if that changes." },
-  { v: "watch", when: "One check has turned. Liquidity is thinning, a control is still on, or the pool is brand new.", then: "Set an alert so you hear about it before it gets worse." },
-  { v: "exit", when: "Two checks are failing, or one is serious: a freeze key on an unlisted token, a honeypot, or an exit that already costs 25%.", then: "Prepare a Jupiter exit while selling is still cheap." },
+  { v: "safe", when: "Every check is healthy, or the only soft spot is normal for this kind of token.", then: "Check again when you revisit your wallet." },
+  { v: "watch", when: "One check has turned. Liquidity is thinning, a control is still on, or the pool is brand new.", then: "Set a threshold to check on your next visit." },
+  { v: "exit", when: "Two checks are failing, or one is serious: a freeze key on an unlisted token, a honeypot, or an exit that already costs 25%.", then: "Compare sale sizes and stress-test the pool." },
 ];
 
 const FAQ = [
   { q: "Do I need to connect my wallet?", a: "No. Paste any public address and Hold Safe reads it. You only connect a wallet when you choose to sell, and you sign that swap yourself." },
-  { q: "Where does the data come from?", a: "Prices, pools, holders, token controls and trades come from the CoinGecko Onchain API. Exit costs are live Jupiter quotes for your exact balance." },
+  { q: "Where does the data come from?", a: "Prices, pools, holders, token controls and trades come from the CoinGecko Onchain API. We request Jupiter quotes for your sale size and label estimates separately." },
   { q: "Does Hold Safe ever hold my tokens?", a: "Never. Exits are ordinary Jupiter swaps from your wallet to USDC. Hold Safe builds the transaction; your wallet shows it before you sign." },
   { q: "Is a verdict financial advice?", a: "No. It's a plain reading of market risk signals. You decide what to do with your bags." },
 ];
@@ -49,7 +50,7 @@ export default function LandingPage() {
         <section className="px-5 pb-16 pt-16 sm:px-8 sm:pt-24">
           <HeroHeadline />
           <p className="mx-auto mt-7 max-w-xl text-center text-lg leading-relaxed text-mute sm:text-xl">
-            Hold Safe checks every token in your Solana wallet with live CoinGecko onchain data, and tells you in plain words what to keep and what to sell.
+            Check thinly traded Solana tokens in your wallet. Compare Jupiter quotes with what you might get if half the liquidity disappeared, using CoinGecko pool data.
           </p>
           <WalletInput className="mx-auto mt-10 max-w-xl" align="center" />
         </section>
@@ -64,7 +65,9 @@ export default function LandingPage() {
             Built on the data and rails Solana already trusts
           </p>
           <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-12 gap-y-4 text-xl font-bold tracking-[-0.03em] text-[#9a9a9a]">
-            <li>CoinGecko</li>
+            <li>
+              <Image src="/coingecko-api.png" alt="CoinGecko API" width={512} height={89} className="h-7 w-auto" unoptimized />
+            </li>
             <li>GeckoTerminal</li>
             <li>Jupiter</li>
             <li>Solana Actions</li>
@@ -94,6 +97,7 @@ export default function LandingPage() {
           <div id="checks-title" className="mb-12">
             <SectionHeading lead="Six checks on every bag." rest="Every time you look." center />
           </div>
+          <p className="mb-5 text-center text-sm text-mute">Illustrative data from the demo wallet</p>
           <CheckBento />
         </section>
 
@@ -118,17 +122,17 @@ export default function LandingPage() {
           <div className="card grid items-center gap-12 overflow-hidden rounded-frame p-8 sm:p-14 lg:grid-cols-2">
             <div>
               <h2 id="actions-title" className="font-display text-[2rem] leading-[1.08] sm:text-[2.6rem]">
-                Fix it in one tap.
+                Compare sale sizes.
                 <br />
-                <span className="text-mute">From anywhere.</span>
+                <span className="text-mute">See the cost first.</span>
               </h2>
               <p className="mt-6 max-w-md text-lg leading-relaxed text-mute">
-                Every risky bag comes with a ready exit, priced by Jupiter for your size. Share it as a Blink and it works from X, Discord or any wallet that reads Solana Actions.
+                When Jupiter finds a route, review a swap to USDC in your wallet or share a Blink with other holders. Each person uses their own balance.
               </p>
               <ul className="mt-8 space-y-4">
                 {[
-                  { icon: Zap, t: "Prepare a safe exit", d: "Sell 25%, 50% or all of it to USDC. See the cost first." },
-                  { icon: BellRing, t: "Set a liquidity alert", d: "Hear about it when the pool drops below your line." },
+                  { icon: Zap, t: "Preview a swap", d: "Sell 25%, 50% or all of it to USDC. See the cost first." },
+                  { icon: BellRing, t: "Set a liquidity alert", d: "Check for a drop on your next visit." },
                   { icon: ShieldOff, t: "Mark it as an intentional degen", d: "Keep the bag, drop the nagging." },
                 ].map(({ icon: Icon, t, d }) => (
                   <li key={t} className="flex gap-4">

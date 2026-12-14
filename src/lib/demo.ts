@@ -1,7 +1,7 @@
 import type { ExitQuote, Snapshot, TokenFacts, TokenPnl } from "./types";
 
 /**
- * Demo wallet. Three real Solana assets plus three made-up tokens, so the demo never
+ * Demo wallet. Four real Solana assets plus three made-up tokens, so the demo never
  * labels a real project as a rug. The made-up tokens are marked `demo` in their mint.
  */
 const DAY = 86_400_000;
@@ -20,7 +20,6 @@ export function demoRows(now: number): DemoRow[] {
         topPool: null, poolCount: 20, sellShare: 0.49, sellShareBasis: "last 300 trades", holders: null,
         mintAuthority: false, freezeAuthority: false, honeypot: false, decimals: 9,
       },
-      exit: { costPct: 0.05, source: "jupiter", route: ["Whirlpool"] },
     },
     {
       amount: 640,
@@ -31,7 +30,7 @@ export function demoRows(now: number): DemoRow[] {
         topPool: null, poolCount: 20, sellShare: 0.5, sellShareBasis: "last 300 trades", holders: null,
         mintAuthority: true, freezeAuthority: true, honeypot: false, decimals: 6,
       },
-      exit: { costPct: 0, source: "jupiter", route: [] },
+      exit: { costPct: 0, source: "estimate", route: [] },
     },
     {
       amount: 4200,
@@ -44,7 +43,6 @@ export function demoRows(now: number): DemoRow[] {
         poolCount: 20, sellShare: 0.46, sellShareBasis: "last 300 trades", holders: { count: 824_491, top10Pct: 64.7 },
         mintAuthority: false, freezeAuthority: false, honeypot: false, decimals: 6,
       },
-      exit: { costPct: 0.12, source: "jupiter", route: ["Whirlpool", "Meteora DLMM"] },
     },
     {
       amount: 210_000_000,
@@ -56,7 +54,6 @@ export function demoRows(now: number): DemoRow[] {
         poolCount: 20, sellShare: 0.53, sellShareBasis: "last 300 trades", holders: { count: 980_000, top10Pct: 39 },
         mintAuthority: false, freezeAuthority: false, honeypot: false, decimals: 5,
       },
-      exit: { costPct: 0.4, source: "jupiter", route: ["Whirlpool"] },
     },
     {
       amount: 1_850_000,

@@ -6,9 +6,9 @@ import "./globals.css";
 const sans = Geist({ variable: "--font-geist", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Hold Safe: is your Solana bag still safe to hold?", template: "%s | Hold Safe" },
+  title: { default: "Hold Safe: Solana exit liquidity stress test", template: "%s | Hold Safe" },
   description:
-    "Hold Safe checks every token in your Solana wallet with live CoinGecko onchain data and tells you, in plain words, which bags are still safe, which to watch, and which to exit.",
+    "Hold Safe uses CoinGecko liquidity data to show Solana holders how much they could get for thinly traded tokens if liquidity drops.",
   applicationName: "Hold Safe",
 };
 

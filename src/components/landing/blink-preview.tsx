@@ -16,10 +16,10 @@ export function BlinkPreview({ className, symbol = "SENATE", cost = "13.4%", val
           </div>
         </div>
         <div className="p-5">
-          <p className="text-xs text-mute">holdsafe.app</p>
+          <p className="text-xs text-mute">Example Blink · simulated data</p>
           <p className="mt-1 font-semibold">Sell {symbol} to USDC via Jupiter</p>
           <p className="mt-1.5 text-sm leading-relaxed text-mute">
-            Selling the full {value} position costs about {cost} right now. Smaller sells cost less. You see the exact amount before you sign.
+            Selling the full {value} position costs about {cost} in this example. Smaller sells cost less. You see the exact amount before you sign.
           </p>
           <div className="mt-5 grid grid-cols-3 gap-2">
             {["Sell 25%", "Sell 50%", "Sell all"].map((l) => (

@@ -8,6 +8,8 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { Button, buttonClass } from "@/components/ui/button";
 import { TokenAvatar } from "@/components/ui/token-avatar";
+import { LiquidityStress } from "./liquidity-stress";
+import { estimateExit } from "@/lib/risk";
 import type { Holding } from "@/lib/types";
 import { cn, formatAmount, formatPct, formatUsd, isSolanaAddress } from "@/lib/utils";
 
@@ -16,11 +18,7 @@ type Size = (typeof SIZES)[number];
 type Q = { costPct: number | null; receiveUsd: number | null; route: string[]; source: "jupiter" | "estimate" | "none" };
 
 function estimate(h: Holding, pct: number): Q {
-  const v = h.valueUsd * (pct / 100);
-  const l = h.facts.liquidityUsd;
-  if (!l) return { costPct: null, receiveUsd: null, route: [], source: "none" };
-  const cost = Math.min(99, (v / (l / 2 + v)) * 100 + 0.3);
-  return { costPct: cost, receiveUsd: v * (1 - cost / 100), route: h.exit.route, source: "estimate" };
+  return { ...estimateExit(h.facts, h.valueUsd * pct / 100), route: [] };
 }
 
 const noop = () => () => {};
@@ -35,8 +33,9 @@ function b64ToBytes(b64: string) {
 export function ExitPlanner({ holding, walletAddress }: { holding: Holding; walletAddress: string }) {
   const h = holding;
   const { facts } = h;
-  const live = isSolanaAddress(facts.mint) && facts.kind !== "stable";
-  const [size, setSize] = useState<Size>(h.verdict === "exit" ? 100 : 50);
+  const demo = walletAddress === "demo";
+  const live = !demo && isSolanaAddress(facts.mint) && facts.kind !== "stable";
+  const [size, setSize] = useState<Size>(100);
   const [liveQuotes, setQuotes] = useState<Partial<Record<Size, Q | "error">>>({});
   const estimates = useMemo(() => Object.fromEntries(SIZES.map((s) => [s, estimate(h, s)])) as Record<Size, Q>, [h]);
   const quotes = live ? liveQuotes : estimates;
@@ -58,7 +57,7 @@ export function ExitPlanner({ holding, walletAddress }: { holding: Holding; wall
       try {
         const res = await fetch(`/api/quote?${params}`);
         const json = res.ok ? ((await res.json()) as Q) : null;
-        if (!cancelled) setQuotes((q) => ({ ...q, [s]: json ?? estimate(h, s) }));
+        if (!cancelled) setQuotes((q) => ({ ...q, [s]: json ?? "error" }));
       } catch {
         if (!cancelled) setQuotes((q) => ({ ...q, [s]: "error" }));
       }
@@ -76,7 +75,7 @@ export function ExitPlanner({ holding, walletAddress }: { holding: Holding; wall
   const actionUrl = `${origin}/api/actions/exit?mint=${facts.mint}`;
   const blinkUrl = `https://dial.to/?action=${encodeURIComponent(`solana-action:${actionUrl}`)}`;
   const isLocal = /localhost|127\.0\.0\.1/.test(origin);
-  const foreignWallet = useMemo(() => publicKey && walletAddress !== "demo" && publicKey.toBase58() !== walletAddress, [publicKey, walletAddress]);
+  const foreignWallet = publicKey && !demo && publicKey.toBase58() !== walletAddress;
 
   async function sell() {
     if (!publicKey) return openConnect();
@@ -109,13 +108,15 @@ export function ExitPlanner({ holding, walletAddress }: { holding: Holding; wall
     }
   }
 
+  if (facts.kind === "stable") return <p className="card rounded-panel p-6 text-sm">Stablecoin holdings are excluded from exit planning.</p>;
+
   return (
     <section id="exit" aria-labelledby="exit-title" className="card scroll-mt-24 rounded-panel p-6 sm:p-7">
       <div className="flex items-center justify-between gap-3">
         <h2 id="exit-title" className="font-display text-xl">
           Prepare exit
         </h2>
-        <span className="text-xs text-mute">{live ? "Live quote from Jupiter" : facts.kind === "stable" ? "Already a stablecoin" : "Estimate from pool depth"}</span>
+        <span className="text-xs text-mute">{demo ? "Example data" : q === undefined ? "Checking Jupiter…" : quote?.source === "jupiter" ? "Jupiter quote" : "Quote unavailable"}</span>
       </div>
 
       <div className="mt-6 grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="How much to sell">
@@ -150,13 +151,15 @@ export function ExitPlanner({ holding, walletAddress }: { holding: Holding; wall
           <ArrowDown className="size-4 text-ink" />
         </span>
         <SwapSide
-          label="You receive"
+          label={demo ? "Estimated proceeds" : "Quoted proceeds"}
           amount={q === undefined ? null : quote?.receiveUsd != null ? quote.receiveUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "0.00"}
           usd={quote?.receiveUsd != null ? formatUsd(quote.receiveUsd) : q === undefined ? null : "No route right now"}
           symbol="USDC"
           image="https://coin-images.coingecko.com/coins/images/6319/large/usdc.png"
         />
       </div>
+
+      <LiquidityStress facts={facts} value={sellValue} demo={demo} />
 
       <dl className="mt-3 divide-y divide-line rounded-2xl bg-white px-4 text-sm">
         <div className="flex items-center justify-between gap-4 py-3">
@@ -186,26 +189,20 @@ export function ExitPlanner({ holding, walletAddress }: { holding: Holding; wall
           <dd className="font-medium">1%</dd>
         </div>
       </dl>
-      {live && <p className="mt-3 text-xs leading-relaxed text-mute">Routed only through established DEXes, so your wallet recognises every program it signs. We test-run the swap before your wallet sees it.</p>}
-
-      {quote?.costPct != null && size === 100 && quote.costPct >= 5 && (quotes[50] as Q | undefined)?.costPct != null && (
-        <p className="mt-4 rounded-xl bg-watch/10 p-3 text-xs leading-relaxed text-watch ring-1 ring-watch/25">
-          Selling half now costs {formatPct((quotes[50] as Q).costPct!, 1)}. Splitting the exit into two sells can save money if the pool holds up.
-        </p>
-      )}
+      {live && <p className="mt-3 text-xs leading-relaxed text-mute">The swap uses a fresh quote and your current balance. Review the amounts in your wallet before signing.</p>}
 
       <div className="mt-6 space-y-2">
         {live ? (
-          <Button size="lg" className="w-full" onClick={sell} disabled={busy || !quote}>
+          <Button size="lg" className="w-full" onClick={sell} disabled={busy || !!foreignWallet || quote?.source !== "jupiter"}>
             {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Zap className="size-4" aria-hidden />}
             {!publicKey ? "Connect wallet to sell" : busy ? "Waiting for your wallet…" : `Sell ${size === 100 ? "all" : `${size}%`} for USDC`}
           </Button>
         ) : (
           <p className="rounded-xl bg-white p-3 text-center text-xs text-mute">
-            {facts.kind === "stable" ? "Nothing to exit: this is already a dollar." : "This is a demo token, so there's nothing to sell. Check a real wallet to sell for real."}
+            Example only. Trading is disabled for the demo wallet.
           </p>
         )}
-        {foreignWallet && <p className="text-center text-xs text-watch">Your connected wallet isn&apos;t the one you&apos;re viewing. The sell uses its own {facts.symbol} balance.</p>}
+        {foreignWallet && <p className="text-center text-xs text-watch">Your connected wallet isn&apos;t the one you&apos;re viewing. Connect the displayed wallet to continue.</p>}
         {sig && (
           <a href={`https://solscan.io/tx/${sig}`} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 text-xs text-ink hover:underline">
             View transaction on Solscan <ExternalLink className="size-3" aria-hidden />
