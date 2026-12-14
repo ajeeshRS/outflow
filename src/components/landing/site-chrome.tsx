@@ -42,7 +42,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="max-w-xs">
           <Logo />
-          <p className="mt-4 text-[0.95rem] leading-relaxed text-mute">A holding companion for Solana. It reads the market so you know which bags still deserve your trust.</p>
+          <p className="mt-4 text-[0.95rem] leading-relaxed text-mute">Know what you can actually sell. Check exit liquidity for your Solana tokens.</p>
         </div>
         <FooterCol
           title="Product"
@@ -70,7 +70,7 @@ export function SiteFooter() {
         />
       </div>
       <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 pb-10 text-sm text-mute sm:flex-row sm:justify-between sm:px-8">
-        <p>© 2026 Hold Safe</p>
+        <p>© 2026 Outflow</p>
         <p>Risk signals, not financial advice. You sign every transaction yourself.</p>
       </div>
     </footer>

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Hold Safe design tokens
+ * Outflow design tokens
  * Direction: a white reference-library feel. One grotesk, near-black ink, flat gray cards with
  * generous radii, black pills for the main action. The chrome stays colourless; colour comes
  * from content: token logos, and the three verdicts.

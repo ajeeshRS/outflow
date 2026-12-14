@@ -6,10 +6,10 @@ import "./globals.css";
 const sans = Geist({ variable: "--font-geist", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Hold Safe: Solana exit liquidity stress test", template: "%s | Hold Safe" },
+  title: { default: "Outflow — Know what you can actually sell on Solana", template: "%s | Outflow" },
   description:
-    "Hold Safe uses CoinGecko liquidity data to show Solana holders how much they could get for thinly traded tokens if liquidity drops.",
-  applicationName: "Hold Safe",
+    "Outflow uses CoinGecko liquidity data to show Solana holders how much they could get for thinly traded tokens if liquidity drops.",
+  applicationName: "Outflow",
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };

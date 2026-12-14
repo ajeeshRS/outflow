@@ -10,7 +10,7 @@ export default function CheckWalletPage() {
     <div className="mx-auto max-w-2xl pt-10 sm:pt-16">
       <h1 className="font-display text-[2.2rem] leading-[1.05] sm:text-[3rem]">Which wallet should we check?</h1>
       <p className="mt-4 max-w-lg leading-relaxed text-mute">
-        Paste any public Solana address, or connect your wallet. We&apos;ll score every token in it and tell you which ones still deserve your trust.
+        Paste any public Solana address, or connect your wallet. Compare sale sizes and see how a liquidity drop could affect your proceeds.
       </p>
       <WalletInput className="mt-10" />
       <RecentWallets />

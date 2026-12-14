@@ -1,3 +1,4 @@
+import { outflowMark } from "@/components/brand/mark";
 import { ImageResponse } from "next/og";
 import { VERDICT_COPY } from "@/lib/risk";
 import { getTokenVerdict } from "@/lib/token-verdict";
@@ -38,8 +39,7 @@ export async function GET(req: Request) {
           <rect x="90" y="150" width="420" height="300" rx="36" fill="#000" fillOpacity="0.72" stroke="#96afff" strokeOpacity="0.25" />
         </svg>
         <svg width="72" height="72" viewBox="0 0 40 40" style={{ position: "relative" }}>
-          <path d="M20 3 L37 20 L20 37 L3 20 Z" stroke="#b9cdff" strokeWidth="3.2" fill="none" strokeLinejoin="round" />
-          <path d="M20 13.5 L26.5 20 L20 26.5 L13.5 20 Z" fill="#5c8cff" />
+          <path {...outflowMark} stroke="#b9cdff" />
         </svg>
         <div style={{ display: "flex", marginTop: 22, fontSize: 46, fontWeight: 700, letterSpacing: -1, position: "relative" }}>Exit {symbol} safely</div>
         {h && (
@@ -48,7 +48,7 @@ export async function GET(req: Request) {
             {VERDICT_COPY[h.verdict].label}
           </div>
         )}
-        <div style={{ display: "flex", marginTop: 26, fontSize: 20, color: "#949db3", position: "relative" }}>Routed by Jupiter</div>
+        <div style={{ display: "flex", marginTop: 26, fontSize: 20, color: "#949db3", position: "relative" }}>Outflow · Routed by Jupiter</div>
       </div>
     ),
     { width: 600, height: 600, headers: { "cache-control": "public, max-age=300" } },

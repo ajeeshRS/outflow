@@ -90,7 +90,7 @@ export function ConnectModalProvider({ children }: { children: ReactNode }) {
 
             <p className="flex items-center gap-2 border-t border-line px-6 py-4 text-xs text-mute">
               <ShieldCheck className="size-4 shrink-0" aria-hidden />
-              Hold Safe never holds your funds or asks for your seed phrase.
+              Outflow never holds your funds or asks for your seed phrase.
             </p>
           </D.Content>
         </D.Portal>

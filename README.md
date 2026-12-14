@@ -1,8 +1,8 @@
-# Hold Safe — Can you sell what your wallet says you own?
+# Outflow — Know what you can actually sell.
 
 **Long Tail Consumer Apps with CoinGecko Data · Solana**
 
-A wallet values a position at the last price. A thin pool may only pay that price for the first few tokens. Hold Safe helps people who already own small Solana tokens compare sale sizes and see how much a liquidity drop could change their proceeds.
+A wallet values a position at the last price. A thin pool may only pay that price for the first few tokens. Outflow helps people who already own small Solana tokens compare sale sizes and see how much a liquidity drop could change their proceeds.
 
 **Built in December 2026.** The repository starts on December 12. The December 14 liquidity stress test adds a wallet-level ranking and an interactive sale simulator to the holding checks. It uses CoinGecko reserves and the holder’s position size. No wallet signature is needed to inspect either.
 

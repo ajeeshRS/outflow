@@ -7,7 +7,7 @@ import { formatPct, isSolanaAddress } from "@/lib/utils";
 
 /**
  * Solana Action: "Exit {token} safely".
- * GET  → Blink metadata, with Hold Safe's current verdict in the description.
+ * GET  → Blink metadata, with Outflow's current verdict in the description.
  * POST → an unsigned Jupiter swap (token → USDC) for a % of the caller's own balance.
  */
 const headers = createActionHeaders({ chainId: "mainnet", actionVersion: "2.4" });
@@ -31,7 +31,7 @@ export async function GET(req: Request) {
   // Reasons phrased for "your bag" don't fit a public link; describe the token instead.
   const reasons = h ? (h.verdict === "safe" ? h.signals.filter((s) => s.status === "good" && s.key !== "exitCost").slice(0, 2) : h.signals.filter((s) => s.status !== "good" && s.key !== "exitCost").slice(0, 2)).map((s) => s.headline) : [];
   const verdictLine = h
-    ? `Hold Safe rates ${symbol} "${VERDICT_COPY[h.verdict].label}"${reasons.length ? `: ${reasons.join("; ")}` : ""}.`
+    ? `Outflow rates ${symbol} "${VERDICT_COPY[h.verdict].label}"${reasons.length ? `: ${reasons.join("; ")}` : ""}.`
     : `Sell ${symbol} for USDC.`;
   const base = `/api/actions/exit?mint=${mint}`;
 

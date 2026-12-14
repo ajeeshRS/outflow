@@ -89,7 +89,7 @@ export function AlertsManager({ scan }: { scan: WalletScan }) {
           ))}
           {!candidates.length && <li className="px-3 py-3 text-sm text-mute">No bags to set alerts on yet.</li>}
         </ul>
-        <p className="mt-4 px-3 text-xs leading-relaxed text-dim">Alerts live on this device and are checked each time you open Hold Safe.</p>
+        <p className="mt-4 px-3 text-xs leading-relaxed text-dim">Alerts live on this device and are checked each time you open Outflow.</p>
       </section>
       {target && <AlertDialog holding={target} wallet={scan.address} open onOpenChange={(o) => !o && setTarget(null)} />}
     </div>

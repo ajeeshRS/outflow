@@ -36,7 +36,7 @@ export function AlertDialog({ holding, wallet, open, onOpenChange }: { holding: 
       return;
     }
     add({ wallet, mint: holding.facts.mint, symbol: holding.facts.symbol, kind, threshold, baseline: holding.verdict });
-    toast.success(`Alert set for ${holding.facts.symbol}`, { description: "We check it every time you open Hold Safe and in your weekly digest." });
+    toast.success(`Alert set for ${holding.facts.symbol}`, { description: "We check it every time you open Outflow and in your weekly digest." });
     onOpenChange(false);
   }
 

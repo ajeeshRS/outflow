@@ -2,7 +2,7 @@ import type { ExitQuote, Holding, Signal, SignalKey, SignalStatus, TokenFacts, V
 import { ageInDays, clamp, formatAge, formatPct, formatUsd, interpolate } from "./utils";
 
 /**
- * Hold Safe risk engine.
+ * Outflow risk engine.
  * Six signals, each 0–100 (100 = safe), combined into one holding score and a verdict.
  * Pure: same facts in, same verdict out — the demo wallet runs through exactly this code.
  */

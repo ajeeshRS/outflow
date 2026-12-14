@@ -1,4 +1,4 @@
-# Hold Safe · Long Tail Track
+# Outflow · Long Tail Track
 
 ## Submission fields
 
@@ -20,7 +20,7 @@ Pending recording. Use the [2 minute 45 second walkthrough](README.md#demo-walkt
 
 **Project name and one-line pitch**
 
-Hold Safe shows Solana holders how much they could get for thinly traded tokens today and what they could lose if liquidity dries up.
+Outflow shows Solana holders how much they could get for thinly traded tokens today and what they could lose if liquidity dries up.
 
 **What role does CoinGecko API play in your project?**
 
@@ -46,7 +46,7 @@ Try the demo wallet and open SENATE. Its fictional $1,464 position models about 
 
 Your Solana wallet shows $1,464. Could you actually sell that much?
 
-In Hold Safe’s demo, a full sale models $1,268 out. Halve liquidity and it falls to $1,120.
+In Outflow’s demo, a full sale models $1,268 out. Halve liquidity and it falls to $1,120.
 
 Stress-test your own tokens with CoinGecko data and compare Jupiter quotes.
 
@@ -54,6 +54,6 @@ https://hold-safe.vercel.app
 
 ## Before sending
 
-- Enter Hold Safe only in Long Tail under the supplied one-project, one-track rule.
+- Enter Outflow only in Long Tail under the supplied one-project, one-track rule.
 - Confirm each member’s eligibility under Superteam Earn and [CoinGecko’s regional rules](https://support.coingecko.com/hc/en-us/articles/51759637961881-Excluded-Countries-List).
 - Review history for secrets before making the repository public. Verify live data and all four links signed out.

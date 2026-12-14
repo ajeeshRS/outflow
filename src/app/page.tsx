@@ -25,9 +25,9 @@ const VERDICTS: { v: Verdict; when: string; then: string }[] = [
 ];
 
 const FAQ = [
-  { q: "Do I need to connect my wallet?", a: "No. Paste any public address and Hold Safe reads it. You only connect a wallet when you choose to sell, and you sign that swap yourself." },
+  { q: "Do I need to connect my wallet?", a: "No. Paste any public address and Outflow reads it. You only connect a wallet when you choose to sell, and you sign that swap yourself." },
   { q: "Where does the data come from?", a: "Prices, pools, holders, token controls and trades come from the CoinGecko Onchain API. We request Jupiter quotes for your sale size and label estimates separately." },
-  { q: "Does Hold Safe ever hold my tokens?", a: "Never. Exits are ordinary Jupiter swaps from your wallet to USDC. Hold Safe builds the transaction; your wallet shows it before you sign." },
+  { q: "Does Outflow ever hold my tokens?", a: "Never. Exits are ordinary Jupiter swaps from your wallet to USDC. Outflow builds the transaction; your wallet shows it before you sign." },
   { q: "Is a verdict financial advice?", a: "No. It's a plain reading of market risk signals. You decide what to do with your bags." },
 ];
 
