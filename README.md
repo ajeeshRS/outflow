@@ -1,77 +1,121 @@
-# Outflow — Know what you can actually sell.
+# Outflow
 
-**Long Tail Consumer Apps with CoinGecko Data · Solana**
+**Know what you can actually sell.**
 
-A wallet values a position at the last price. A thin pool may only pay that price for the first few tokens. Outflow helps people who already own small Solana tokens compare sale sizes and see how much a liquidity drop could change their proceeds.
+[Open Outflow](https://outflow-gecko.vercel.app/) · [Try the demo wallet](https://outflow-gecko.vercel.app/wallet/demo) · [Stress-test a sale](https://outflow-gecko.vercel.app/wallet/demo/demoFRogSenate#exit) · [Run locally](#run-locally)
 
-**Built in December 2026.** The repository starts on December 12. The December 14 liquidity stress test adds a wallet-level ranking and an interactive sale simulator to the holding checks. It uses CoinGecko reserves and the holder’s position size. No wallet signature is needed to inspect either.
+*Long Tail Consumer Apps with CoinGecko Data · Solana · December 2026*
 
-## Run it
+A wallet shows how much your tokens are worth at the current price. For a thinly traded token, selling your entire balance can move that price. Outflow helps Solana holders answer two questions before they sign anything.
 
-Use Node.js 24 and pnpm 10.29.3. The first build downloads Geist from Google Fonts.
+- **Which position would lose the most in sale proceeds if liquidity halved?**
+- **How much would that change if I sold a quarter of my balance instead?**
+
+Outflow uses CoinGecko Onchain prices and pool reserves to model both scenarios. For real wallets, it also requests separate Jupiter quotes for swaps to USDC.
+
+## Try it in 60 seconds
+
+1. Open the [demo wallet](https://outflow-gecko.vercel.app/wallet/demo) and select **Stress test · SENATE**. The demo uses fictional holdings, requires no connection and disables trading.
+2. Select **All** and **−50%**. The wallet shows 2.4 million SENATE worth $1,464. At the same starting price, halving liquidity reduces modeled proceeds by **$147.47**.
+3. Switch to **25%**. The difference falls to **$12.37** for that smaller sale. Try **−75%** to see how sensitive each sale is to a thinner pool.
+
+| Share sold | Displayed value | Proceeds at $19,400 liquidity | Proceeds at $9,700 liquidity | Difference |
+| --- | ---: | ---: | ---: | ---: |
+| 100% | $1,464.00 | $1,267.63 | $1,120.16 | $147.47 |
+| 50% | $732.00 | $678.44 | $633.81 | $44.63 |
+| 25% | $366.00 | $351.59 | $339.22 | $12.37 |
+
+Each row models one independent sale. The app rounds larger amounts to whole dollars. These examples use [demo inputs](src/lib/demo.ts) and the [same calculation](src/lib/risk.ts) as a real scan. They do not represent executed trades or guaranteed savings from splitting a sale.
+
+## Check a real Solana wallet
+
+[Paste a public address](https://outflow-gecko.vercel.app/app) with SPL token holdings. Scanning is read-only and requires no signature.
+
+- **Find the most exposed holding.** Outflow compares full-sale proceeds at reported reserves and half reserves for each tracked token with liquidity data. It highlights the largest dollar drop of at least $1. Native SOL and stablecoins are excluded from this comparison.
+- **Inspect the evidence.** Open a token to review liquidity, holder concentration, sell pressure, token controls, pool age and exit cost. Compare 25%, 50%, 75% and 100% sale sizes in **Prepare exit**.
+- **Check back later.** Set a liquidity, exit-cost or verdict alert. Alerts run on visits. The [weekly digest](https://outflow-gecko.vercel.app/wallet/demo/digest) compares saved scans. History and alerts stay in the current browser.
+
+### How CoinGecko drives the result
+
+The [CoinGecko client](src/lib/coingecko.ts) reads Solana market data by mint. The [wallet scanner](src/lib/scan.ts) combines it with the amount held. All paths below are relative to `/onchain`.
+
+| Endpoint | What Outflow uses it for |
+| --- | --- |
+| `/networks/solana/tokens/multi/{mints}` | `price_usd` values the position. `total_reserve_in_usd` supplies the starting depth for the stress test. |
+| `/networks/solana/tokens/{mint}/info` | Mint and freeze authorities, holder concentration and available token flags inform the risk checks. |
+| `/networks/solana/tokens/{mint}/pools` | Pool creation time and trading activity show market maturity and the share of sells by transaction count. |
+| `/networks/solana/pools/{pool}/trades` | When available on a paid plan, recent trade sizes let Outflow measure sell pressure by USD volume. |
+| `/wallets/{address}/balances` and `/wallets/{address}/pnl` | With eligible API access, Solana wallet balances, prices and reserves feed the scan. Average buy prices support unrealized PnL on tokens still held. |
+
+### How the stress test works
+
+For sale value `V` and total liquidity `L`, both in USD, Outflow approximates the market as one balanced constant-product pool.
+
+```text
+V        = token amount × price × fraction sold
+cost     = min(0.99, V / (L / 2 + V) + 0.003)
+proceeds = V × (1 − cost)
+```
+
+The [planner](src/components/app/liquidity-stress.tsx) runs the calculation twice, first at reported depth and then with 25%, 50% or 75% of liquidity removed. It holds the starting price fixed and includes a 0.3% fee allowance. Actual liquidity can span several pools, price ranges and routes. A model can return a value even when no swap route exists.
+
+<details>
+<summary>How the six checks produce a verdict</summary>
+
+The [risk engine](src/lib/risk.ts) weights exit cost at 25%, liquidity at 20%, token controls, holder concentration and sell pressure at 15% each, and pool maturity at 10%. An unknown signal contributes 45 out of 100 for its weight.
+
+For ordinary tokens, scores start in three bands. **Still safe** starts at 70, **Watch closely** at 45 and **Exit recommended** below 45. One failing check caps the verdict at Watch. Two failures, a honeypot flag, an active freeze authority on an unlisted token, exit cost of at least 25%, or liquidity below $8,000 force Exit.
+
+The app assigns native SOL and recognized stablecoins the safe verdict by default. It does not measure stablecoin peg risk. Verdicts are screening labels, not guarantees.
+
+</details>
+
+### How Solana and Jupiter fit together
+
+[Solana JSON-RPC](src/lib/solana.ts) reads native SOL, SPL Token and Token-2022 balances when the CoinGecko wallet endpoint is unavailable. The [exit planner](src/components/app/exit-planner.tsx) requests [Jupiter quotes](src/lib/jupiter.ts) for the selected token. The dashboard can estimate exit cost from reserves when quotes fail. An estimate cannot enable a swap.
+
+For an optional live sale, the connected wallet must match the wallet being viewed. The [Solana Action](src/app/api/actions/exit/route.ts) reads the signing wallet’s current balance, requests a fresh quote and builds a USDC swap for approval. A shared Blink uses each recipient’s own balance. You can review the entire demo without signing or spending funds.
+
+## Run locally
+
+Use Node.js 24 and pnpm 10.29.3. The demo needs no API keys. The first build fetches Geist from Google Fonts.
 
 ```bash
+git clone https://github.com/ajeeshRS/outflow.git
+cd outflow
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-1. Open [the demo wallet](http://localhost:3000/wallet/demo). Use the port printed by Next.js if 3000 is busy.
-2. Select **Stress test · SENATE** or [open its planner](http://localhost:3000/wallet/demo/demoFRogSenate#exit). With **All** selected, the fictional $1,464 position models about $1,268 out at $19,400 liquidity and $1,120 at half depth. Change the sale size and liquidity drop independently. All demo data is illustrative and trading is disabled.
-3. For a live scan, paste a public Solana wallet with token holdings at [/app](http://localhost:3000/app). Open a token to see the data behind each check. Jupiter quotes require a working endpoint and a route. No transaction is needed to judge the app.
+Open [localhost:3000/wallet/demo](http://localhost:3000/wallet/demo) or use the port printed by Next.js. Follow the SENATE walkthrough above to verify the installation.
 
-For live configuration, copy `.env.example` to `.env.local` and set server keys there. Use `COINGECKO_API_PLAN=demo` with a Demo key or `pro` for a paid key. Configure `SOLANA_RPC_URL` and `JUPITER_API_URL` / `JUPITER_API_KEY` if public services are limited. Never put secrets in `NEXT_PUBLIC_*` or commit local env files.
+### Optional live data configuration
 
-## What the stress test measures
+Copy [`.env.example`](.env.example) to `.env.local`, edit the values and restart the dev server.
 
-For each tracked non-stable SPL position with reserves, the dashboard compares modeled full-sale proceeds at reported depth and half depth. It highlights the largest dollar difference of at least $1. The planner also models 25% and 75% liquidity losses.
-
-For sale value V and total reserves L in USD, modeled cost is `min(0.99, V / (L / 2 + V) + 0.003)`. Both cases assume one balanced constant-product pool, a fixed starting price and a 0.3% fee allowance. Real liquidity can span pools, price ranges and routes. The difference is a scenario estimate. Only Jupiter quotes can enable the live swap flow, which rechecks the balance and requests a fresh quote before signing.
-
-With an Analyst (or higher) key, holdings come from CoinGecko's wallet API (`/onchain/wallets/{address}/balances?networks=solana`), and the average buy price comes from `/onchain/wallets/{address}/pnl?networks=solana`, paged for active wallets. The token page shows "you paid X avg" PnL on the balance actually held. Lists and the balance header show 24h change, as wallets do. SOL and stablecoins get no cost-basis PnL, because they mostly arrive by transfer. Solana RPC is the fallback for holdings. CoinGecko quotes a price for some junk tokens but leaves `value_usd` null; those, and any token whose pools hold under $500, are treated as having no market.
-
-Without a CoinGecko key the app runs on the public GeckoTerminal API (same paths, about 30 calls/min). It checks up to 8 qualifying positions (also with a Demo key) and uses trade counts for sell pressure. With a Pro/Analyst key it checks up to 20 qualifying positions and weights sell pressure by USD volume from the trades endpoint.
-
-## Screens
-
-| Route | What it does |
+| Configuration | Coverage |
 | --- | --- |
-| `/` | Landing page |
-| `/app` | Paste or connect a wallet; recent wallets |
-| `/wallet/[address]` | Holdings dashboard: liquidity stress test, filters, per-bag verdict, score, top reason, exit cost, quick actions |
-| `/wallet/[address]/[mint]` | Token detail: verdict + reasons, the six checks, market facts, **exit planner** (25/50/75/100% quotes when available, sign with wallet, share as Blink) |
-| `/wallet/[address]/digest` | Weekly digest: worse / safer / new / gone since last week, and what's worth doing |
-| `/wallet/[address]/alerts` | Liquidity, exit-cost and verdict alerts (evaluated on every visit) |
-| `/actions.json`, `/api/actions/exit?mint=` | Solana Action for the exit Blink (GET metadata with live verdict, POST builds the Jupiter swap for the caller's own balance) |
-| `/api/actions/icon?mint=` | Generated Blink image |
+| No CoinGecko key | Public GeckoTerminal data and Solana RPC, up to 8 qualifying positions |
+| `COINGECKO_API_KEY` with `COINGECKO_API_PLAN=demo` | CoinGecko Demo API and Solana RPC, up to 8 qualifying positions |
+| `COINGECKO_API_KEY` with `COINGECKO_API_PLAN=pro` | Up to 20 qualifying positions, with wallet, PnL and trade data where the plan permits |
+| `SOLANA_RPC_URL` | Server-side Solana RPC endpoint for balances and swap preparation |
+| `JUPITER_API_URL` and `JUPITER_API_KEY` | Jupiter Swap API base URL and optional server key |
 
-## How the score works
+Keep credentials out of Git and `NEXT_PUBLIC_*`. The browser can read `NEXT_PUBLIC_SOLANA_RPC_URL`. Use a public endpoint there.
 
-`src/lib/risk.ts` is a pure function from token facts to verdict. The demo wallet runs through the same code.
+Scans prioritize the largest priced positions. They skip holdings under $1, tokens without a usable price and markets with known reserves below $500. Public endpoints can rate-limit requests. If a live scan is incomplete, check the skipped counts and retry later. The demo remains reproducible without upstream data.
 
-| Check | Weight | Source |
-| --- | --- | --- |
-| Cost to exit (your exact size) | 25% | Jupiter impact and a ~$20 reference quote when available, otherwise pool estimate |
-| Liquidity | 20% | `/onchain/networks/solana/tokens/multi/{addresses}` → `total_reserve_in_usd` |
-| Token controls (mint/freeze, honeypot) | 15% | `/onchain/networks/solana/tokens/{address}/info` |
-| Holder spread (top 10 %) | 15% | `/onchain/networks/solana/tokens/{address}/info` |
-| Sell pressure | 15% | `/onchain/networks/solana/pools/{pool}/trades` (paid) or pool tx counts |
-| Pool age / bonding curve | 10% | `/onchain/networks/solana/tokens/{address}/pools` |
+Run `pnpm lint`, `pnpm exec tsc --noEmit` and `pnpm build` to check the project.
 
-Unknown signals count as caution (45). Hard rules then apply: any failing check caps the verdict at Watch. Two failing checks, a freeze authority on a token not listed on CoinGecko (listed ones get Watch), a honeypot flag, an exit cost of 25% or more, or under $8K of liquidity each force Exit. Stablecoins and SOL are exempt from issuer-control rules.
+## Hackathon scope
 
-## Architecture
-
-- Next.js 16 App Router with Cache Components. `scanWallet` is a `"use cache"` function tagged `wallet:{address}`. **Check again** calls a Server Action that runs `updateTag`.
-- CoinGecko responses are cached per path (token info for hours; prices, pools and trades for minutes). Rate-limit failures throw inside the cache scope, so they're never stored.
-- Each deep check has an 18s budget. A token that runs out of time gets a market-only check instead of stalling the page.
-- Wallet scanning is read-only JSON-RPC. Degen marks, alerts and scan history (used by the digest) stay in `localStorage`.
-- Design tokens are in `src/app/globals.css` (`@theme`). The look follows a white reference-library style: one grotesk (Geist), near-black ink, flat gray cards with large radii, and black pill buttons. The chrome has no colour of its own. Colour comes from token logos and the three verdicts: green means safe, amber means watch, red means exit.
+The repository history begins on **December 12, 2026**, with wallet scanning, risk checks, Jupiter quotes, Solana Actions, alerts and the digest. The [December 14 change](https://github.com/ajeeshRS/outflow/commit/ca99903) added the wallet-level liquidity comparison, interactive stress test and demo trading restrictions. The project was [renamed from Hold Safe to Outflow](https://github.com/ajeeshRS/outflow/commit/6df9130) that day.
 
 ## Demo walkthrough
 
-- **0:00–0:25** Open the illustrative wallet. Ask how much of SENATE’s $1,464 displayed value a holder could recover.
-- **0:25–1:15** Open the stress test. Show the $147.47 difference at half liquidity. Switch to a quarter sale and explain how position size changes price impact.
-- **1:15–2:10** Paste a public Solana address with priced SPL holdings. Show the data source, token reserves, concentration and sell pressure. Point out unavailable checks.
-- **2:10–2:45** Compare available Jupiter routes or explain the unavailable quote state. Stop before signing. Show a liquidity alert and explain that it is checked on visits.
-
-Blinks need a public URL. Deploy (e.g. Vercel) before sharing one, and register the domain with the Dialect registry so it unfurls on X.
+| Time | What to show |
+| --- | --- |
+| 0:00–0:25 | Open the demo wallet. Ask how much of the displayed $1,464 a SENATE holder could actually receive. |
+| 0:25–1:15 | Halve liquidity, show the $147.47 difference, then switch to a quarter sale. Explain why the same pool affects different sale sizes differently. |
+| 1:15–2:10 | Paste a public Solana address with priced SPL tokens. Open a token and trace the estimate back to CoinGecko reserves and the wallet balance. |
+| 2:10–2:45 | Compare the model with an available Jupiter quote. If a route is unavailable, show the disabled sale control. Finish with a liquidity alert and the weekly digest. |
